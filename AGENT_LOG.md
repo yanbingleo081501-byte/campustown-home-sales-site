@@ -58,3 +58,9 @@ Copy this outline for each entry:
 - **Asked:** Add the responsive “Explore and compare sales” section after the introduction and before Part 1/Q1, with interactive filters, median-coordinate city map, living-area range, garage filter, shareable URL state, independent city comparison, sortable paginated results, light/dark themes, and Data & Methods. Preserve existing content and verify requested interactions and layouts.
 - **Agent produced:** Added a self-contained Explore section and embedded dataset generated from the original CSV, responsive city map and legend, filter-driven summaries and chart, synchronized location and area controls, share/reset actions, independent comparison cards, sortable 10-row preview with paginated disclosure, theme toggle, and Data & Methods citation. Added generator and styles/runtime sources under `scripts/`.
 - **Checked or changed:**
+
+## 2026-12-16: Refine typography, palette, and shared spacing
+
+- **Asked:** Refresh typography, the light-blue palette, answer highlights in Q1/Q7/Q8, shared section spacing, and phone layouts without changing content or behavior.
+- **Agent produced:** Added DM Sans with system fallbacks, a unified type and card-spacing scale, refined blue tokens, matching answer accents with quieter non-answer chart marks, and tighter responsive padding.
+- **Checked or changed:**
