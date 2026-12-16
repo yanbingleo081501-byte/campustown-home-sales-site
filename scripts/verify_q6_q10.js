@@ -5,7 +5,8 @@ const vm = require("node:vm");
 
 const html = fs.readFileSync("index.html", "utf8");
 const jsonMatch = html.match(/<script id="q6-q10-data" type="application\/json">([\s\S]*?)<\/script>/);
-const jsMatch = html.match(/<script>\s*([\s\S]*?)<\/script>/);
+const q6DataEnd = jsonMatch ? html.indexOf("</script>", jsonMatch.index) + "</script>".length : -1;
+const jsMatch = q6DataEnd >= 0 ? html.slice(q6DataEnd).match(/<script>\s*([\s\S]*?)<\/script>/) : null;
 assert.ok(jsonMatch && jsMatch, "inline data and interaction script must be present");
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 assert.match(html, /id="q8-chart" class="dotplot"/);
@@ -14,6 +15,7 @@ assert.match(css, /\.no-scroll-chart\s*\{\s*overflow:\s*visible/);
 assert.match(css, /\.dotplot\s*\{[^}]*min-width:\s*0/s);
 assert.match(css, /\.histogram-chart\s*\{[^}]*min-width:\s*0/s);
 assert.match(css, /@media\s*\(max-width:\s*600px\)/);
+assert.match(css, /\.monthly-chart\s*\{[^}]*min-width:\s*0/s);
 const data = JSON.parse(jsonMatch[1]);
 const q6Start = html.indexOf('<section class="card analysis" id="q6"');
 const q6End = html.indexOf("</section>", q6Start);
@@ -88,6 +90,11 @@ function histogramParts(target = nodes) {
   const plot = chart.children[2].children[0];
   return { plot, bins: plot.children[0].children, medianLine: plot.children[1] };
 }
+function monthCells(target = nodes) {
+  const chart = target.get("q9-chart");
+  const plot = chart.children[2].children[0];
+  return plot.children.filter((child) => child.attributes["data-month"]);
+}
 function median(values) {
   const ordered = [...values].sort((a, b) => a - b);
   const middle = Math.floor(ordered.length / 2);
@@ -106,7 +113,7 @@ assert.equal(tableBodyRows("q8-table").length, 18, "Q8 should show all 18 cities
 assert.equal(nodes.get("q8-chart").children[0].textContent, "Median days on market (days)", "Q8 should label its x-axis");
 assert.equal(q8ChartRows().length, 18, "Q8 dot plot should show all 18 cities");
 assert.equal(tableBodyRows("q9-table").length, 12, "Q9 should show all 12 months");
-assert.equal((nodes.get("q9-chart").innerHTML.match(/<rect /g) || []).length, 12, "Q9 chart should show all 12 months");
+assert.equal(monthCells().length, 12, "Q9 chart should show all 12 months");
 assert.match(initial.q7, /3 bedrooms/);
 assert.match(initial.q8, /Shortest median/);
 assert.match(initial.q9, /2025/);
@@ -215,7 +222,8 @@ nodes.get("q9-year").value = "2024";
 nodes.get("q9-year").dispatch("change");
 assert.notEqual(answer("q9-answer"), initial.q9, "Q9 answer should update after changing year");
 assert.equal(tableBodyRows("q9-table").length, 12);
-assert.equal((nodes.get("q9-chart").innerHTML.match(/<rect /g) || []).length, 12);
+assert.equal(monthCells().length, 12);
+assert.deepEqual(monthCells().map((cell) => cell.attributes["data-month"]), monthNames, "Q9 chart should label January through December in order");
 const q9SecondTotal = data.records.filter((row) => row[1] === davisIndex && row[7] !== null && new Date(row[7] * 86_400_000).getUTCFullYear() === 2024).length;
 assert.equal(tableBodyRows("q9-table").reduce((sum, row) => sum + Number(row.children[1].textContent.replaceAll(",", "")), 0), q9SecondTotal, "Q9 second year should update its monthly counts");
 nodes.get("q9-year").value = "2099";

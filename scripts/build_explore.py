@@ -17,7 +17,7 @@ BEGIN = "<!-- BEGIN GENERATED EXPLORE -->"
 END = "<!-- END GENERATED EXPLORE -->"
 CSS_BEGIN = "/* BEGIN GENERATED EXPLORE CSS */"
 CSS_END = "/* END GENERATED EXPLORE CSS */"
-INTRO = '<p class="intro">Median sale prices for homes sold in 18 college towns. Davis, California, and several North Carolina towns top the list; Urbana, Illinois, has the lowest median.</p>'
+INTRO = '<p class="intro">Compare sale prices, days on market, property taxes, and distance to campus across 18 cities and 11 campus areas.</p>'
 
 
 def number_or_none(value: str, kind):
@@ -86,6 +86,21 @@ def main() -> None:
         html = html[:start] + css_block + html[end:]
     else:
         html = html.replace("  </style>", f"    {css_block}\n  </style>", 1)
+
+    required_homepage = (
+        "<title>College-Town Home Sales Explorer</title>",
+        "<h1>College-Town Home Sales Explorer</h1>",
+        INTRO,
+        'href="#explore"', 'href="#q1"', 'href="#insights"', 'href="#data-methods"',
+        'id="explore"', 'id="q1"', 'id="insights"', 'id="data-methods"',
+    )
+    missing = [piece for piece in required_homepage if piece not in html]
+    if missing:
+        raise AssertionError(f"Regenerated page lost approved homepage anchors or copy: {missing}")
+    if 'id="price-chart"' in html or "How the medians were calculated" in html:
+        raise AssertionError("The removed duplicate Part 1 chart or methods block returned")
+    if 'class="eyebrow">College-town housing</p>' in html or '<p class="eyebrow">Part 3</p>' in markup:
+        raise AssertionError("A removed page label returned during Explore generation")
 
     HTML_PATH.write_text(html, encoding="utf-8")
     print(f"Built Explore with {len(records):,} unique listing_id records, {len(labels)} cities, {len(states)} states, {len(years)} sale years, and {max(areas):,} sq ft maximum living area.")

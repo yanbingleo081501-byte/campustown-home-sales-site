@@ -133,7 +133,7 @@ def table(headers: list[str], rows: list[list[str]], highlight: set[int] | None 
     body = []
     for index, cells in enumerate(rows):
         row_class = ' class="highlight-row"' if index in highlight else ""
-        body.append("<tr" + row_class + ">" + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>")
+        body.append("<tr" + row_class + ">" + "".join(f'<td data-label="{html.escape(headers[cell_index], quote=True)}">{cell}</td>' for cell_index, cell in enumerate(cells)) + "</tr>")
     return (
         f'<div class="table-wrap"><table{table_attr}><thead><tr>{head}</tr></thead>'
         f'<tbody>{"".join(body)}</tbody></table></div>'
@@ -152,6 +152,90 @@ def section(section_id: str, title: str, answer: str, note: str, chart: str, tab
   <div class="chart-scroll"><figure>{chart}</figure></div>
   {table_html}
 </section>'''
+
+
+def mobile_bar_chart(rows: list[tuple[str, str, float, bool]], axis_title: str, axis_max: float) -> str:
+    items = []
+    for label, display, value, highlighted in rows:
+        width = max(0.0, min(100.0, value / axis_max * 100 if axis_max else 0.0))
+        klass = "mobile-bar-fill answer" if highlighted else "mobile-bar-fill"
+        items.append(
+            f'<div class="mobile-bar-row" role="listitem"><div class="mobile-bar-heading">'
+            f'<span>{html.escape(label)}</span><strong>{html.escape(display)}</strong></div>'
+            f'<span class="mobile-bar-track"><span class="{klass}" style="width:{width:.3f}%"></span></span></div>'
+        )
+    return (
+        f'<div class="responsive-mobile-chart mobile-bar-chart" role="list" aria-label="{html.escape(axis_title)} by category">'
+        f'<p class="mobile-chart-axis-title">{html.escape(axis_title)}</p>{"".join(items)}</div>'
+    )
+
+
+def mobile_diverging_chart(rows: list[tuple[str, str, float, bool]], axis_title: str, axis_extent: float) -> str:
+    items = []
+    for label, display, value, highlighted in rows:
+        width = max(0.0, min(50.0, abs(value) / axis_extent * 50 if axis_extent else 0.0))
+        left = 50 - width if value < 0 else 50
+        klass = "mobile-diverging-fill answer" if highlighted else "mobile-diverging-fill"
+        items.append(
+            f'<div class="mobile-diverging-row" role="listitem"><div class="mobile-bar-heading">'
+            f'<span>{html.escape(label)}</span><strong>{html.escape(display)}</strong></div>'
+            f'<span class="mobile-diverging-track"><span class="mobile-zero" aria-hidden="true"></span>'
+            f'<span class="{klass}" style="left:{left:.3f}%;width:{width:.3f}%"></span></span></div>'
+        )
+    return (
+        f'<div class="responsive-mobile-chart mobile-diverging-chart" role="list" aria-label="{html.escape(axis_title)} by category">'
+        f'<p class="mobile-chart-axis-title">{html.escape(axis_title)} · zero centered</p>{"".join(items)}</div>'
+    )
+
+
+def mobile_dumbbell_chart(rows: list[tuple[str, int, int]], axis_title: str) -> str:
+    ticks = ''.join(
+        f'<span class="mobile-rank-tick" style="left:{(rank - 1) / 17 * 100:.3f}%">{rank}</span>'
+        for rank in range(1, 19)
+    )
+    items = []
+    for label, old, new in rows:
+        old_pos, new_pos = (old - 1) / 17 * 100, (new - 1) / 17 * 100
+        left, width = min(old_pos, new_pos), abs(new_pos - old_pos)
+        line = f'<i class="mobile-rank-line" style="left:{left:.3f}%;width:{width:.3f}%"></i>' if old != new else ''
+        items.append(
+            f'<div class="mobile-rank-row" role="listitem" aria-label="{html.escape(label)}: all records rank {old}, valid-price rank {new}">'
+            f'<span class="mobile-rank-city">{html.escape(label)}</span><span class="mobile-rank-track">{line}'
+            f'<i class="mobile-rank-dot old" style="left:{old_pos:.3f}%" title="All records: rank {old}" tabindex="0" aria-label="All records: rank {old}"></i>'
+            f'<i class="mobile-rank-dot valid" style="left:{new_pos:.3f}%" title="Valid prices: rank {new}" tabindex="0" aria-label="Valid prices: rank {new}"></i>'
+            f'</span><strong class="mobile-rank-values">{old} → {new}</strong></div>'
+        )
+    return (
+        f'<div class="responsive-mobile-chart mobile-rank-chart" role="list" aria-label="{html.escape(axis_title)} by city">'
+        f'<p class="mobile-chart-axis-title">{html.escape(axis_title)}</p>'
+        f'<div class="mobile-rank-axis"><span></span><span class="mobile-rank-axis-track">{ticks}</span><span></span></div>'
+        f'{"".join(items)}</div>'
+    )
+
+
+def mobile_dot_chart(rows: list[tuple[str, str, float, int, bool]], axis_title: str, axis_max: float) -> str:
+    ticks = ''.join(
+        f'<span class="mobile-dot-tick" style="left:{tick * 25}%">{tick * axis_max / 4:g}</span>'
+        for tick in range(5)
+    )
+    items = []
+    for label, display, value, count, highlighted in rows:
+        position = max(0.0, min(100.0, value / axis_max * 100 if axis_max else 0.0))
+        klass = "mobile-dot answer" if highlighted else "mobile-dot"
+        items.append(
+            f'<div class="mobile-dot-row" role="listitem"><div class="mobile-dot-heading">'
+            f'<span>{html.escape(label)}</span><strong>{html.escape(display)}</strong></div>'
+            f'<span class="mobile-dot-track"><span class="{klass}" style="left:{position:.3f}%" title="{html.escape(label)}: {html.escape(display)}" tabindex="0" aria-label="{html.escape(label)}: {html.escape(display)}"></span>'
+            f'</span><small>{count:,} sales with both dates</small></div>'
+        )
+    return (
+        f'<div class="responsive-mobile-chart mobile-dot-chart" role="list" aria-label="{html.escape(axis_title)} by campus area">'
+        f'<p class="mobile-chart-axis-title">{html.escape(axis_title)}</p><div class="mobile-dot-axis">{ticks}</div>{"".join(items)}</div>'
+    )
+
+
+def responsive_chart(svg: str, mobile: str) -> str:
+    return f'<div class="desktop-chart">{svg}</div>{mobile}'
 
 
 def build_page(records: list[dict[str, str]]) -> tuple[str, dict[str, object]]:
@@ -268,16 +352,21 @@ def build_page(records: list[dict[str, str]]) -> tuple[str, dict[str, object]]:
     q1_svg = [svg_start("q1-chart", "Median sale price by city", "Horizontal bars show city medians for valid-price sales, highest to lowest.", 1120, 560)]
     q1_svg.append('<g class="chart-data">')
     q1_svg.append(chart_ticks(250, 1000, 35, 35 + 25 * len(q1_order), [Fraction(0), Fraction(250_000), Fraction(500_000), Fraction(750_000), Fraction(q1_top)], ["$0", "$250k", "$500k", "$750k", "$1m"]))
+    q1_svg.append(f'<text class="axis-title" x="625" y="542" text-anchor="middle">Median sale price (USD)</text><text class="axis-title" x="16" y="260" text-anchor="middle" transform="rotate(-90 16 260)">City</text>')
     for i, key in enumerate(q1_order):
         y = 42 + i * 25
         width = float(q1[key]["median"]) / q1_top * 750
         klass = "bar highlighted" if key in q1_high_keys else "bar"
-        q1_svg.append(f'<text class="bar-label" x="238" y="{y+13}" text-anchor="end">{city_label(key)}</text><rect class="{klass}" x="250" y="{y}" width="{width:.3f}" height="16" rx="4"><title>{city_label(key)}: {dollars(q1[key]["median"])}</title></rect><text class="bar-value" x="{min(250+width+7,1012):.2f}" y="{y+13}">{dollars(q1[key]["median"])}</text>')
+        q1_svg.append(f'<text class="bar-label" x="238" y="{y+13}" text-anchor="end">{city_label(key)}</text><rect class="{klass}" x="250" y="{y}" width="{width:.3f}" height="16" rx="4" tabindex="0" aria-label="{city_label(key)}: median {dollars(q1[key]["median"])}"><title>{city_label(key)}: {dollars(q1[key]["median"])}</title></rect><text class="bar-value" x="{min(250+width+7,1012):.2f}" y="{y+13}">{dollars(q1[key]["median"])}</text>')
     q1_svg.append("</g></svg>")
+    q1_mobile = mobile_bar_chart(
+        [(city_label(key), dollars(q1[key]["median"]), float(q1[key]["median"]), key in q1_high_keys) for key in q1_order],
+        "Median sale price (USD)", float(q1_top),
+    )
     q1_section = section(
         "q1", "Median sale price by city", q1_answer,
         f"{len(q1_order)} cities · {valid_total:,} sales priced from $10,000 through $5,000,000, inclusive · whole-dollar display.",
-        "\n".join(q1_svg),
+        responsive_chart("\n".join(q1_svg), q1_mobile),
         table(["City", "Valid-price sales", "Median sale price"], q1_rows, q1_high_indices, "q1-table"),
     )
 
@@ -301,16 +390,21 @@ def build_page(records: list[dict[str, str]]) -> tuple[str, dict[str, object]]:
     q2_svg.append('<g class="chart-data">')
     q2_ticks = [q2_max_tick * i / 4 for i in range(5)]
     q2_svg.append(chart_ticks(250, 1000, 35, 35 + 25 * len(q2_order), q2_ticks, [f"{fixed(t,0)}%" for t in q2_ticks]))
+    q2_svg.append(f'<text class="axis-title" x="625" y="542" text-anchor="middle">Mean-versus-median gap (%)</text><text class="axis-title" x="16" y="260" text-anchor="middle" transform="rotate(-90 16 260)">City</text>')
     for i, key in enumerate(q2_order):
         y = 42 + i * 25
         width = float(q2[key]["gap"] / q2_max_tick) * 750
         klass = "bar highlighted" if key in q2_high_keys else "bar"
-        q2_svg.append(f'<text class="bar-label" x="238" y="{y+13}" text-anchor="end">{city_label(key)}</text><rect class="{klass}" x="250" y="{y}" width="{width:.3f}" height="16" rx="4"><title>{city_label(key)}: {percent(q2[key]["gap"])}</title></rect><text class="bar-value" x="{min(250+width+7,1012):.2f}" y="{y+13}">{percent(q2[key]["gap"])}</text>')
+        q2_svg.append(f'<text class="bar-label" x="238" y="{y+13}" text-anchor="end">{city_label(key)}</text><rect class="{klass}" x="250" y="{y}" width="{width:.3f}" height="16" rx="4" tabindex="0" aria-label="{city_label(key)}: mean-versus-median gap {percent(q2[key]["gap"])}"><title>{city_label(key)}: {percent(q2[key]["gap"])}</title></rect><text class="bar-value" x="{min(250+width+7,1012):.2f}" y="{y+13}">{percent(q2[key]["gap"])}</text>')
     q2_svg.append("</g></svg>")
+    q2_mobile = mobile_bar_chart(
+        [(city_label(key), percent(q2[key]["gap"]), float(q2[key]["gap"]), key in q2_high_keys) for key in q2_order],
+        "Mean-versus-median gap (%)", float(q2_max_tick),
+    )
     q2_section = section(
         "q2", "Largest mean-versus-median price gap", q2_answer,
         "All records are included here, including prices outside the $10,000–$5,000,000 range. Gap = (mean − median) / median × 100, calculated at full precision.",
-        "\n".join(q2_svg),
+        responsive_chart("\n".join(q2_svg), q2_mobile),
         table(["City", "All sales", "Mean sale price", "Median sale price", "Gap"], q2_rows, q2_high_indices, "q2-table"),
     )
 
@@ -336,19 +430,24 @@ def build_page(records: list[dict[str, str]]) -> tuple[str, dict[str, object]]:
     for rank in range(1, 19):
         x = x0 + (rank - 1) * (x1 - x0) / 17
         q3_svg.append(f'<line class="gridline" x1="{x:.2f}" y1="34" x2="{x:.2f}" y2="{q3_top+q3_row*len(q3_order)-9}"/><text class="axis-label" x="{x:.2f}" y="{q3_top+q3_row*len(q3_order)+12}" text-anchor="middle">{rank}</text>')
+    q3_svg.append(f'<text class="axis-title" x="647" y="558" text-anchor="middle">Mean sale-price rank (1 = highest)</text><text class="axis-title" x="16" y="280" text-anchor="middle" transform="rotate(-90 16 280)">City</text>')
     for i, key in enumerate(q3_order):
         y = q3_top + i * q3_row
         old, new = q3_all_ranks[key], q3_valid_ranks[key]
         old_x = x0 + (old - 1) * (x1 - x0) / 17
         new_x = x0 + (new - 1) * (x1 - x0) / 17
         line = f'<line class="dumbbell-line" x1="{old_x:.2f}" y1="{y+8}" x2="{new_x:.2f}" y2="{y+8}" />' if old != new else ""
-        q3_svg.append(f'<text class="bar-label" x="263" y="{y+12}" text-anchor="end">{city_label(key)}</text>{line}<circle class="rank-old" cx="{old_x:.2f}" cy="{y+8}" r="5"><title>All records: rank {old}</title></circle><circle class="rank-valid" cx="{new_x:.2f}" cy="{y+8}" r="5"><title>Valid prices: rank {new}</title></circle>')
+        q3_svg.append(f'<text class="bar-label" x="263" y="{y+12}" text-anchor="end">{city_label(key)}</text>{line}<circle class="rank-old" cx="{old_x:.2f}" cy="{y+8}" r="5" tabindex="0" aria-label="{city_label(key)}, all records: rank {old}"><title>All records: rank {old}</title></circle><circle class="rank-valid" cx="{new_x:.2f}" cy="{y+8}" r="5" tabindex="0" aria-label="{city_label(key)}, valid prices: rank {new}"><title>Valid prices: rank {new}</title></circle>')
     q3_svg.append("</g></svg>")
+    q3_mobile = mobile_dumbbell_chart(
+        [(city_label(key), q3_all_ranks[key], q3_valid_ranks[key]) for key in q3_order],
+        "Mean sale-price rank (1 = highest)",
+    )
     q3_legend = '<p class="legend"><span class="legend-item"><i class="legend-dot old"></i>All records</span><span class="legend-item"><i class="legend-dot valid"></i>Valid prices ($10,000–$5,000,000)</span><span class="legend-item">Rank 1 is the highest mean</span></p>'
     q3_section = section(
         "q3", "Changes in city rankings by mean sale price", q3_answer,
         "The first ranking uses all records; the second uses the inclusive $10,000–$5,000,000 range. Means and ranks are calculated before display rounding; tied means share a competition rank.",
-        "\n".join(q3_svg),
+        responsive_chart("\n".join(q3_svg), q3_mobile),
         table(["City", "All sales", "All-record mean", "All rank", "Valid sales", "Valid-price mean", "Valid rank", "Rank change"], q3_rows, q3_changed_indices, "q3-table"),
         q3_legend,
     )
@@ -381,18 +480,23 @@ def build_page(records: list[dict[str, str]]) -> tuple[str, dict[str, object]]:
     for tick in q4_ticks:
         x = zero + float(tick / axis_extent) * ((plot_right - plot_left) / 2)
         q4_svg.append(f'<line class="gridline" x1="{x:.2f}" y1="{y_top}" x2="{x:.2f}" y2="{y_bottom}"/><text class="axis-label" x="{x:.2f}" y="{y_bottom+20}" text-anchor="middle">{percent(tick, 0, signed=False)}</text>')
+    q4_svg.append(f'<text class="axis-title" x="787" y="418" text-anchor="middle">Change in median sale price (%)</text><text class="axis-title" x="15" y="210" text-anchor="middle" transform="rotate(-90 15 210)">Campus area</text>')
     for i, u in enumerate(q4_order):
         y = 43 + i * 31
         change = q4[u]["change"]
         width = float(abs(change) / axis_extent) * ((plot_right - plot_left) / 2)
         x = zero - width if change < 0 else zero
         klass = "bar decline" if change < 0 else ("bar highlighted" if u in q4_max_keys else "bar")
-        q4_svg.append(f'<text class="bar-label" x="430" y="{y+13}" text-anchor="end">{university_label(u)}</text><rect class="{klass}" x="{x:.2f}" y="{y}" width="{width:.2f}" height="18" rx="4"><title>{university_label(u)}: {percent(change)}</title></rect><text class="bar-value" x="{x + width + 7 if change >= 0 else x - 7:.2f}" y="{y+13}" text-anchor="{"start" if change >= 0 else "end"}">{percent(change)}</text>')
+        q4_svg.append(f'<text class="bar-label" x="430" y="{y+13}" text-anchor="end">{university_label(u)}</text><rect class="{klass}" x="{x:.2f}" y="{y}" width="{width:.2f}" height="18" rx="4" tabindex="0" aria-label="{university_label(u)}: {percent(change)}"><title>{university_label(u)}: {percent(change)}</title></rect><text class="bar-value" x="{x + width + 7 if change >= 0 else x - 7:.2f}" y="{y+13}" text-anchor="{"start" if change >= 0 else "end"}">{percent(change)}</text>')
     q4_svg.append(f'<line class="zero-line" x1="{zero}" y1="{y_top}" x2="{zero}" y2="{y_bottom}"/></g></svg>')
+    q4_mobile = mobile_diverging_chart(
+        [(university_label(u), percent(q4[u]["change"]), float(q4[u]["change"]), u in q4_max_keys) for u in q4_order],
+        "Change in median sale price (%)", float(axis_extent),
+    )
     q4_section = section(
         "q4", "Change in median sale price from 2024 to 2025", q4_answer,
         "Valid-price sales only; year is taken from sale_date. Medians are calculated at full precision; table dollar amounts are rounded to whole dollars.",
-        "\n".join(q4_svg),
+        responsive_chart("\n".join(q4_svg), q4_mobile),
         table(["Campus area", "2024 sales", "2024 median", "2025 sales", "2025 median", "Change"], q4_rows, q4_high_indices, "q4-table"),
     )
 
@@ -411,17 +515,22 @@ def build_page(records: list[dict[str, str]]) -> tuple[str, dict[str, object]]:
     for tick in q5_ticks:
         x = q5_x0 + float(tick / q5_axis_max) * (q5_x1-q5_x0)
         q5_svg.append(f'<line class="gridline" x1="{x:.2f}" y1="{y_top}" x2="{x:.2f}" y2="{y_bottom}"/><text class="axis-label" x="{x:.2f}" y="{y_bottom+20}" text-anchor="middle">{number(tick, 0)}</text>')
+    q5_svg.append(f'<text class="axis-title" x="787" y="418" text-anchor="middle">Median days on market (days)</text><text class="axis-title" x="15" y="210" text-anchor="middle" transform="rotate(-90 15 210)">Campus area</text>')
     for i, u in enumerate(q5_order):
         y = 43 + i * 31
         x = q5_x0 + float(q5[u]["median"] / q5_axis_max) * (q5_x1-q5_x0)
         extreme = u in q5_fast_keys or u in q5_slow_keys
         klass = "dot extreme-dot" if extreme else "dot"
-        q5_svg.append(f'<text class="bar-label" x="430" y="{y+13}" text-anchor="end">{university_label(u)}</text><circle class="{klass}" cx="{x:.2f}" cy="{y+9}" r="6"><title>{university_label(u)}: median {number(q5[u]["median"],1)} days; n={q5[u]["count"]:,}</title></circle><text class="bar-value" x="{x+10:.2f}" y="{y+13}">{number(q5[u]["median"],1)} d</text>')
+        q5_svg.append(f'<text class="bar-label" x="430" y="{y+13}" text-anchor="end">{university_label(u)}</text><circle class="{klass}" cx="{x:.2f}" cy="{y+9}" r="6" tabindex="0" aria-label="{university_label(u)}: median {number(q5[u]["median"],1)} days; {q5[u]["count"]:,} sales"><title>{university_label(u)}: median {number(q5[u]["median"],1)} days; n={q5[u]["count"]:,}</title></circle><text class="bar-value" x="{x+10:.2f}" y="{y+13}">{number(q5[u]["median"],1)} d</text>')
     q5_svg.append("</g></svg>")
+    q5_mobile = mobile_dot_chart(
+        [(university_label(u), f'{number(q5[u]["median"], 1)} days', float(q5[u]["median"]), q5[u]["count"], u in q5_fast_keys or u in q5_slow_keys) for u in q5_order],
+        "Median days on market (days)", float(q5_axis_max),
+    )
     q5_section = section(
         "q5", "Median days on market by campus area", q5_answer,
         "Valid-price sales with both list_date and contract_date. Days are contract_date minus list_date; missing dates are excluded.",
-        "\n".join(q5_svg),
+        responsive_chart("\n".join(q5_svg), q5_mobile),
         table(["Campus area", "Sales with both dates", "Median days on market"], q5_rows, q5_extreme_indices, "q5-table"),
     )
 
@@ -479,7 +588,7 @@ def verify_generated(page: str, stats: dict[str, object]) -> None:
                 self.section = str(a["id"])
             elif tag == "svg":
                 self.svg_id = a.get("id")
-            elif tag == "script":
+            elif tag == "script" and self.section:
                 self.script_count += 1
             elif tag == "tr" and self.section and self.tbody_depth:
                 self.rows[self.section] += 1

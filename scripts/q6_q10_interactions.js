@@ -75,6 +75,7 @@
 
   function renderCityBars(svgId, title, orderedRows, metricKey, formatValue, highlighted, scaleStep) {
     const svg = document.getElementById(svgId);
+    const mobileChart = document.getElementById("q7-mobile-chart");
     const width = 1120;
     const left = 280;
     const right = 1000;
@@ -87,6 +88,7 @@
     const parts = [
       `<title>${esc(title)}</title>`,
       `<desc>Horizontal chart with ${orderedRows.length} city rows. Cities without eligible sales are explicitly marked.</desc>`,
+      `<text class="chart-visual-title" x="640" y="19" text-anchor="middle">${esc(title)}</text>`,
     ];
     for (let tick = 0; tick <= 4; tick += 1) {
       const value = scaleMax * tick / 4;
@@ -104,12 +106,46 @@
       } else {
         const barWidth = value / scaleMax * (right - left);
         const klass = isHighlighted ? "bar highlighted" : "bar";
-        parts.push(`<rect class="${klass}" x="${left}" y="${y}" width="${barWidth.toFixed(3)}" height="16" rx="4"><title>${city}: ${esc(formatValue(value))}</title></rect><text class="bar-value" x="${Math.min(left + barWidth + 8, 1020).toFixed(2)}" y="${y + 13}">${esc(formatValue(value))}</text>`);
+        parts.push(`<rect class="${klass}" x="${left}" y="${y}" width="${barWidth.toFixed(3)}" height="16" rx="4" tabindex="0" aria-label="${city}: ${esc(formatValue(value))}"><title>${city}: ${esc(formatValue(value))}</title></rect><text class="bar-value" x="${Math.min(left + barWidth + 8, 1020).toFixed(2)}" y="${y + 13}">${esc(formatValue(value))}</text>`);
       }
     });
-    parts.push(`<line class="zero-line" x1="${left}" y1="34" x2="${left}" y2="${bottom}"/>`);
+    const xAxisTitle = svgId === "q7-chart" ? "Median sale price (USD)" : "Matching sales";
+    const yCenter = Math.round((top + bottom) / 2);
+    parts.push(`<line class="zero-line" x1="${left}" y1="34" x2="${left}" y2="${bottom}"/><text class="axis-title" x="640" y="${bottom + 48}" text-anchor="middle">${xAxisTitle}</text><text class="axis-title" x="14" y="${yCenter}" text-anchor="middle" transform="rotate(-90 14 ${yCenter})">City</text>`);
     svg.setAttribute("aria-label", title);
     svg.innerHTML = parts.join("");
+    if (mobileChart && svgId === "q7-chart") {
+      const axisTitle = document.createElement("p");
+      axisTitle.className = "mobile-chart-axis-title";
+      axisTitle.textContent = "Median sale price (USD)";
+      const mobileRows = orderedRows.map((row) => {
+        const item = document.createElement("div");
+        item.className = `mobile-bar-row${highlighted.has(row.label) ? " answer" : ""}`;
+        item.setAttribute("role", "listitem");
+        item.setAttribute("aria-label", row.median === null ? `${row.label}: No matches` : `${row.label}: ${formatValue(row.median)}`);
+        const heading = document.createElement("div");
+        heading.className = "mobile-bar-heading";
+        const city = document.createElement("span");
+        city.textContent = row.label;
+        const value = document.createElement("strong");
+        value.textContent = row.median === null ? "No matches" : formatValue(row.median);
+        heading.appendChild(city);
+        heading.appendChild(value);
+        item.appendChild(heading);
+        if (row.median !== null) {
+          const track = document.createElement("span");
+          track.className = "mobile-bar-track";
+          const fill = document.createElement("span");
+          fill.className = `mobile-bar-fill${highlighted.has(row.label) ? " answer" : ""}`;
+          fill.style.width = `${Math.max(0, Math.min(100, row.median / scaleMax * 100))}%`;
+          track.appendChild(fill);
+          item.appendChild(track);
+        }
+        return item;
+      });
+      mobileChart.setAttribute("aria-label", title);
+      mobileChart.replaceChildren(axisTitle, ...mobileRows);
+    }
   }
 
   function sortedCityRows(rows, metricKey, direction = "asc") {
@@ -252,7 +288,9 @@
         dot.className = `dotplot-dot${isShortest ? " is-shortest" : ""}`;
         dot.style.left = `${row.median / scaleMax * 100}%`;
         dot.setAttribute("data-median", String(row.median));
-        dot.setAttribute("aria-hidden", "true");
+        dot.setAttribute("title", `${row.label}: median ${numberFmt(row.median)} days`);
+        dot.setAttribute("tabindex", "0");
+        dot.setAttribute("aria-label", `${row.label}: median ${numberFmt(row.median)} days`);
         track.appendChild(dot);
       }
       const value = document.createElement("span");
@@ -290,31 +328,65 @@
   }
 
   function renderMonthlyChart(counts, city, year) {
-    const svg = document.getElementById("q9-chart");
-    const left = 70;
-    const right = 1080;
-    const top = 38;
-    const bottom = 270;
-    const max = Math.max(...counts);
-    const scaleMax = Math.max(4, Math.ceil(max / 4) * 4);
-    const parts = [
-      `<title>Monthly sales for ${esc(city)} in ${year}</title>`,
-      `<desc>Twelve bars, January through December, including months with zero sales.</desc>`,
-    ];
-    for (let tick = 0; tick <= 4; tick += 1) {
-      const value = scaleMax * tick / 4;
-      const y = bottom - (bottom - top) * tick / 4;
-      parts.push(`<line class="gridline" x1="${left}" y1="${y.toFixed(2)}" x2="${right}" y2="${y.toFixed(2)}"/><text class="axis-label" x="${left - 12}" y="${(y + 4).toFixed(2)}" text-anchor="end">${intFmt(value)}</text>`);
+    const chart = document.getElementById("q9-chart");
+    const maximum = Math.max(...counts);
+    const scaleMax = Math.max(4, Math.ceil(maximum / 4) * 4);
+    const yTitle = document.createElement("div");
+    yTitle.className = "monthly-y-title";
+    yTitle.textContent = "Number of sales";
+    const yTicks = document.createElement("div");
+    yTicks.className = "monthly-y-ticks";
+    for (let tick = 4; tick >= 0; tick -= 1) {
+      const label = document.createElement("span");
+      label.textContent = intFmt(scaleMax * tick / 4);
+      yTicks.appendChild(label);
+    }
+    const main = document.createElement("div");
+    main.className = "monthly-main";
+    main.setAttribute("aria-label", `Monthly sales for ${city} in ${year}`);
+    const plot = document.createElement("div");
+    plot.className = "monthly-plot";
+    plot.setAttribute("role", "group");
+    plot.setAttribute("aria-label", `Twelve monthly bars for ${city} in ${year}, including months with zero sales`);
+    for (let tick = 1; tick <= 4; tick += 1) {
+      const gridline = document.createElement("span");
+      gridline.className = "monthly-gridline";
+      gridline.style.bottom = `${tick * 25}%`;
+      gridline.setAttribute("aria-hidden", "true");
+      plot.appendChild(gridline);
     }
     counts.forEach((count, index) => {
-      const x = 95 + index * 82;
-      const barHeight = count / scaleMax * (bottom - top);
-      const y = bottom - barHeight;
-      const klass = max > 0 && count === max ? "bar highlighted" : "bar";
-      parts.push(`<rect class="${klass}" x="${x}" y="${y.toFixed(2)}" width="48" height="${barHeight.toFixed(2)}" rx="4"><title>${MONTHS[index]}: ${intFmt(count)} sales</title></rect><text class="bar-value" x="${x + 24}" y="${Math.max(y - 7, top - 8).toFixed(2)}" text-anchor="middle">${intFmt(count)}</text><text class="axis-label" x="${x + 24}" y="${bottom + 22}" text-anchor="middle">${MONTHS[index].slice(0, 3)}</text>`);
+      const cell = document.createElement("div");
+      cell.className = `month-cell${maximum > 0 && count === maximum ? " highlighted" : ""}${count === 0 ? " zero" : ""}`;
+      cell.setAttribute("role", "img");
+      cell.setAttribute("tabindex", "0");
+      cell.setAttribute("aria-label", `${MONTHS[index]}: ${intFmt(count)} sales`);
+      cell.setAttribute("title", `${MONTHS[index]}: ${intFmt(count)} sales`);
+      cell.setAttribute("data-month", MONTHS[index]);
+      cell.setAttribute("data-count", String(count));
+      const bar = document.createElement("span");
+      bar.className = "month-bar";
+      const height = count / scaleMax * 210;
+      bar.style.height = `${height.toFixed(2)}px`;
+      const countLabel = document.createElement("span");
+      countLabel.className = "month-count";
+      countLabel.textContent = intFmt(count);
+      countLabel.style.bottom = `${22 + height + 2}px`;
+      const monthLabel = document.createElement("span");
+      monthLabel.className = "month-label";
+      monthLabel.textContent = MONTHS[index].slice(0, 3);
+      cell.appendChild(bar);
+      cell.appendChild(countLabel);
+      cell.appendChild(monthLabel);
+      plot.appendChild(cell);
     });
-    svg.setAttribute("aria-label", `Monthly sales for ${city} in ${year}`);
-    svg.innerHTML = parts.join("");
+    const xTitle = document.createElement("p");
+    xTitle.className = "monthly-x-title";
+    xTitle.textContent = "Month";
+    main.appendChild(plot);
+    main.appendChild(xTitle);
+    chart.setAttribute("aria-label", `Monthly sales for ${city} in ${year}`);
+    chart.replaceChildren(yTitle, yTicks, main);
   }
 
   function updateQ10() {
@@ -400,6 +472,7 @@
       const bin = document.createElement("div");
       bin.className = "histogram-bin";
       bin.setAttribute("role", "img");
+      bin.setAttribute("tabindex", "0");
       bin.setAttribute("data-bin-index", String(index));
       bin.setAttribute("data-bin-count", String(count));
       const upper = index === bins.length - 1 ? `${index + 1} miles, inclusive` : `under ${index + 1} miles`;
@@ -425,12 +498,15 @@
     });
     const medianLine = document.createElement("div");
     medianLine.className = "histogram-median-line";
-    medianLine.style.left = `${value / maximumDistance * 100}%`;
+    medianLine.setAttribute("role", "img");
+    medianLine.setAttribute("tabindex", "0");
+    const medianPosition = value / maximumDistance * 100;
+    medianLine.style.left = `${medianPosition}%`;
     medianLine.setAttribute("data-median", String(value));
     medianLine.setAttribute("data-position", String(value / maximumDistance * 100));
     medianLine.setAttribute("aria-label", `Median: ${numberFmt(value, 2)} miles`);
     const medianLabel = document.createElement("span");
-    medianLabel.className = "histogram-median-label";
+    medianLabel.className = `histogram-median-label${medianPosition < 15 ? " align-start" : medianPosition > 85 ? " align-end" : ""}`;
     medianLabel.textContent = `Median: ${numberFmt(value, 2)} miles`;
     medianLine.appendChild(medianLabel);
     plot.appendChild(bars);
