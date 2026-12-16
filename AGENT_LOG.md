@@ -59,13 +59,19 @@ Copy this outline for each entry:
 - **Agent produced:** Added a self-contained Explore section and embedded dataset generated from the original CSV, responsive city map and legend, filter-driven summaries and chart, synchronized location and area controls, share/reset actions, independent comparison cards, sortable 10-row preview with paginated disclosure, theme toggle, and Data & Methods citation. Added generator and styles/runtime sources under `scripts/`.
 - **Checked or changed:**
 
-## 2026-12-16: Refine typography, palette, and shared spacing
+## 2026-12-16: Part 4 Round 1 — Typography, color palette, and layout ([530a576](https://github.com/yanbingleo081501-byte/campustown-home-sales-site/commit/530a5762619676e8164c9ccdc91ff266ecc6c590))
 
 - **Asked:** Refresh typography, the light-blue palette, answer highlights in Q1/Q7/Q8, shared section spacing, and phone layouts without changing content or behavior.
 - **Agent produced:** Added DM Sans with system fallbacks, a unified type and card-spacing scale, refined blue tokens, matching answer accents with quieter non-answer chart marks, and tighter responsive padding.
 - **Checked or changed:**
 
-## 2026-12-16: Complete Part 4 design round 2
+## 2026-12-16: Part 4 Round 2 — Homepage title, introduction, navigation, and duplicate-content cleanup ([190d2bb](https://github.com/yanbingleo081501-byte/campustown-home-sales-site/commit/190d2bb6f766e00e31a4c0df27f6e6287e11156c))
+
+- **Asked:** Update the homepage title and introduction, add in-page navigation for Explore, Questions, Insights, and Data & Methods, and remove the obsolete labels, duplicate overview chart, and old medians note.
+- **Agent produced:** Updated the browser title, page heading, introduction, and jump links; removed the requested duplicate and obsolete overview content while retaining Q1, Explore, and Data & Methods.
+- **Checked or changed:**
+
+## 2026-12-16: Part 4 Round 3 — Chart readability and interactive controls ([bd3fcc3](https://github.com/yanbingleo081501-byte/campustown-home-sales-site/commit/bd3fcc3d75e1a2eb54f4640ea7c86507c5c00a46))
 
 - **Asked:** Finish chart titles, axis labels, responsive layouts, control hover/focus states, graphical sort indicators, and themed tooltips; complete Q8/Q10 chart updates; regenerate the page while preserving homepage edits; verify desktop, tablet, and phone layouts.
 - **Agent produced:** Updated chart and control styles, added responsive chart layouts that retain all city/campus/month labels, completed the Q8 sorted dot plot and Q10 histogram with median reference line, and updated the generators/runtime so regenerated `index.html` retains the approved homepage content.
