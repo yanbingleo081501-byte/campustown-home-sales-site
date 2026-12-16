@@ -1,0 +1,63 @@
+<section class="explore-section" id="explore" aria-labelledby="explore-title">
+  <div class="explore-heading">
+    <div><p class="eyebrow">Part 3</p><h2 id="explore-title">Explore and compare sales</h2><p class="explore-subtitle">Filter the sale records, explore the city map, and compare two places using the same property criteria.</p></div>
+    <button type="button" class="explore-button theme-button" id="explore-theme" aria-label="Switch to dark mode">Dark mode</button>
+  </div>
+  <div class="explore-summary" aria-label="Filtered sale summary">
+    <article class="summary-card"><span class="summary-label">Matching sales</span><strong id="explore-count" aria-live="polite">Calculating…</strong><small id="explore-scope">Explore records under the selected filters.</small></article>
+    <article class="summary-card"><span class="summary-label">Median sale price</span><strong id="explore-median">Calculating…</strong><small>Calculated from matching sales; displayed to the nearest dollar.</small></article>
+    <article class="summary-card"><span class="summary-label">Locations represented</span><strong id="explore-location-count">Calculating…</strong><small>City and state groups with matching records.</small></article>
+  </div>
+  <div class="explore-layout">
+    <section class="explore-panel filter-panel" aria-labelledby="filters-title">
+      <div class="panel-heading"><h3 id="filters-title">Filters</h3><button type="button" class="text-button" id="explore-reset">Reset filters</button></div>
+      <div class="explore-filters">
+        <label>City<select id="explore-city"><option value="">All cities</option></select></label>
+        <label>State<select id="explore-state"><option value="">All states</option></select></label>
+        <label>Sale year<select id="explore-year"><option value="">All years</option></select></label>
+        <label>Exact bedrooms<select id="explore-beds"><option value="">Any bedrooms</option></select></label>
+        <label>Minimum sale price ($)<input id="explore-price-min" type="number" inputmode="numeric" min="10000" max="5000000" step="1000" value="10000"></label>
+        <label>Maximum sale price ($)<input id="explore-price-max" type="number" inputmode="numeric" min="10000" max="5000000" step="1000" value="5000000"></label>
+        <fieldset class="area-filter"><legend>Living area (square feet)</legend>
+          <div class="range-pair" id="explore-area-range">
+            <input id="explore-area-min-range" type="range" min="0" max="121392" step="1" value="0" aria-label="Minimum living area in square feet">
+            <input id="explore-area-max-range" type="range" min="0" max="121392" step="1" value="121392" aria-label="Maximum living area in square feet">
+          </div>
+          <div class="area-number-fields"><label for="explore-area-min">Minimum area<input id="explore-area-min" type="number" min="0" max="121392" step="1" value="0" inputmode="numeric"></label><label for="explore-area-max">Maximum area<input id="explore-area-max" type="number" min="0" max="121392" step="1" value="121392" inputmode="numeric"></label></div>
+        </fieldset>
+        <label>Garage<select id="explore-garage"><option value="">Any</option><option value="1">Yes</option><option value="0">No</option><option value="unknown">Unknown</option></select></label>
+      </div>
+      <p class="filter-note">Sale prices include both selected endpoints. Records without a reported living area are excluded from Explore summaries and results.</p>
+      <div class="share-actions"><button type="button" class="explore-button primary-button" id="explore-copy">Copy share link</button><span id="explore-share-status" role="status" aria-live="polite"></span></div>
+    </section>
+    <section class="explore-panel map-panel" aria-labelledby="map-title">
+      <div class="panel-heading"><div><h3 id="map-title">Median sale locations</h3><p class="panel-note">Each marker uses its city’s median latitude and longitude.</p></div><span id="map-active-label" class="map-active-label">All locations</span></div>
+      <div class="map-frame"><svg id="explore-map" viewBox="0 0 840 390" role="group" aria-label="Map of city sale locations; activate a numbered city marker to filter results"></svg></div>
+      <div class="map-legend" id="map-legend" aria-label="City marker legend"></div>
+      <p class="map-help">Choose a numbered marker or its matching city in the legend with a mouse or keyboard. The City and State controls stay in sync.</p>
+    </section>
+  </div>
+  <section class="explore-panel city-chart-panel" aria-labelledby="explore-chart-title">
+    <div class="panel-heading"><div><h3 id="explore-chart-title">Median sale price by city</h3><p class="panel-note">Updates with the filters above. City and state are grouped together.</p></div><span id="explore-chart-count" class="panel-note"></span></div>
+    <div id="explore-city-chart" class="explore-city-chart" role="list" aria-label="Filtered median sale prices by city"></div>
+  </section>
+  <section class="explore-panel compare-panel" aria-labelledby="compare-title">
+    <div class="panel-heading"><div><h3 id="compare-title">Compare two cities</h3><p class="panel-note">Comparison uses the active year, bedroom, price, living-area, and garage filters, independently of the map location filter.</p></div></div>
+    <div class="compare-selects"><label>First city<select id="explore-compare-a"></select></label><label>Second city<select id="explore-compare-b"></select></label></div>
+    <div class="comparison-cards" id="explore-comparison" aria-live="polite"></div>
+  </section>
+  <section class="explore-results" aria-labelledby="results-title">
+    <div class="panel-heading results-heading"><div><h3 id="results-title">Filtered Results</h3><p class="panel-note">Sorted across the full matching set before the 10-row preview or extra-result pages are selected.</p></div><p id="explore-results-count" class="results-count" aria-live="polite">Calculating…</p></div>
+    <div id="explore-results-content"></div>
+  </section>
+  <details class="explore-methods"><summary>Data &amp; Methods</summary>
+    <div class="methods-copy">
+      <p><strong>Price scope:</strong> The Part 1 Overview applies a $10,000 minimum and has no upper price cutoff. Explore and Q1, Q4–Q8, and Q10 use the inclusive $10,000–$5,000,000 range. Q6 uses that range plus its tax eligibility rules. Q2 uses all records when comparing city means and medians; Q3 uses all records for its first mean-price ranking and the inclusive price range for its second ranking; Q9 counts all records with a sale_date and applies no price filter.</p>
+      <p><strong>Dates and missing values:</strong> Sale year comes from sale_date. “All years” includes records with no sale_date; a selected year excludes them. Days on market is contract_date minus list_date in days and uses only records with both dates. Missing living_area_sqft values are excluded from Explore matching results. Blank has_garage values are treated as Unknown; the source CSV currently has no blank garage values. Coordinates are used only when both latitude and longitude are available. listing_id identifies each sale; repeated street addresses are kept as separate sales.</p>
+      <p><strong>Charts and display:</strong> Calculations use full precision; prices are displayed rounded to whole dollars. Across Q1–Q10 the page uses horizontal bars, a dumbbell chart, a diverging bar chart, dot plots, and a histogram.</p>
+      <p><strong>Source:</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026. Values are as reported by the collection source and are not verified against county records.</p>
+    </div>
+  </details>
+  <script type="application/json" id="explore-data">__EXPLORE_DATA__</script>
+  <script>__EXPLORE_RUNTIME__</script>
+</section>

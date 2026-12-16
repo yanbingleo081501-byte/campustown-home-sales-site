@@ -42,3 +42,50 @@ Copy this outline for each entry:
 - **Agent produced:** Codex recalculated the city medians and sales counts from the CSV using the $10,000 cutoff. It updated the chart, table, and methods note and added a summary showing 18 cities and 35,402 qualifying sales.
 - **Checked or changed:** I previewed the revised page and merged PR #2 into `main`. The merged `index.html` was checked for the new title, the $10,000 price rule, and the total of 35,402 qualifying sales.
 ```
+
+## 2026-12-15: Add Q1–Q5 market analyses
+
+- **Asked:** "Add Q1–Q5 sections with charts to the existing home-sales website."
+- **Agent produced:** Added five static chart-and-table sections, a CSV-based generator for their figures, responsive chart styling, and the requested analysis summaries while retaining the dataset citation and Pages workflow.
+- **Correction note:** In earlier work, a shell expanded `$10,000` in a commit message. The malformed message was noticed in Git's output and corrected.
+- **Checked or changed:**
+
+## 2026-12-16: Restore Part 1 overview above the final project
+
+- **Asked:** Keep the original Part 1 overview in `index.html`, then place the Final Project Q1–Q5 sections below it using the same light-blue style.
+- **Agent produced:** Restored the original heading, introduction, chart, table, methods note, and citation from `origin/main`; labeled the overview and added a Final Project heading above Q1–Q5. The project Q1 states its inclusive $10,000–$5,000,000 price range.
+- **Checked or changed:**
+
+## 2026-12-16: Remove overview and project section labels
+
+- **Asked:** "In index.html, remove the small “PART 1 OVERVIEW” label above “COLLEGE-TOWN HOUSING.” Also remove both the small uppercase “FINAL PROJECT” label and the large “Final Project” heading above Q1. Let that section begin directly with the Q1 card.
+
+  Keep “COLLEGE-TOWN HOUSING,” the original page heading, and all Q1–Q5 labels, titles, charts, tables, and results. Remove any extra blank space left by the deleted labels and heading.
+
+  Show me the updated preview and leave the changes uncommitted for my review."
+- **Agent produced:** Removed the Part 1 Overview label and the Final Project label and heading. Q1 now follows the original Part 1 methods section directly, with Q1–Q5 content retained.
+- **Checked or changed:**
+
+## 2026-12-16: Add Q6–Q10 analyses and interactive controls
+
+- **Asked:** Add Q6–Q10 to `index.html`: a fixed campus tax-burden analysis and input-driven bedroom, price-range, monthly-sales, and budget-distance analyses, with charts and supporting tables. Keep Q1–Q5 and Part 1 intact and verify filtering and interactive updates.
+- **Agent produced:** Added Q6’s static 11-campus chart and table, plus embedded source records and scoped controls that update Q7–Q10 answers, charts, and tables. Added CSV generator and dependency-free interaction verifier.
+- **Checked or changed:**
+
+## 2026-12-16: Replace Q8 and Q10 chart types
+
+- **Asked:** Replace Q8’s bar chart with a sorted, tie-highlighted responsive dot plot and Q10’s median-dot chart with a responsive distance histogram and exact median reference line. Preserve the calculations, answers, controls, and summary tables; verify chart updates, plotted medians, and histogram totals.
+- **Agent produced:** Added the Q8 city dot plot and Q10 one-mile-bin histogram, with responsive layouts and updated chart checks in the interaction verifier.
+- **Checked or changed:**
+
+## 2026-12-16: Add Insights section with Athens comparison
+
+- **Asked:** Add an Insights section after Q10 with P1 data-quality analysis and P2 coding-agent reflection. Verify Athens’s all-record and inclusive valid-price statistics and mean ranks against the source CSV and Q2/Q3; preserve the supplied draft wording and add a readable comparison table.
+- **Agent produced:** Added both requested subsections, a responsive Athens before-and-after table with verified counts, means, medians, and ranks, and mobile-friendly styling.
+- **Checked or changed:**
+
+## 2026-12-16: Add Part 3 Explore and compare sales
+
+- **Asked:** Add the responsive “Explore and compare sales” section after the introduction and before Part 1/Q1, with interactive filters, median-coordinate city map, living-area range, garage filter, shareable URL state, independent city comparison, sortable paginated results, light/dark themes, and Data & Methods. Preserve existing content and verify requested interactions and layouts.
+- **Agent produced:** Added a self-contained Explore section and embedded dataset generated from the original CSV, responsive city map and legend, filter-driven summaries and chart, synchronized location and area controls, share/reset actions, independent comparison cards, sortable 10-row preview with paginated disclosure, theme toggle, and Data & Methods citation. Added generator and styles/runtime sources under `scripts/`.
+- **Checked or changed:**
