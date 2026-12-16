@@ -149,3 +149,92 @@ body[data-theme=dark] .histogram-median-line { border-color: #f2c36c; }
   .explore-table td::before { color: var(--muted); content: attr(data-label); font-size: .63rem; font-weight: 700; }
   .explore-table tr td:last-child { border-bottom: 0; }
 }
+
+/* Part 4 design round 1: shared site typography, color, and spacing */
+:root {
+  --ink: #18364d;
+  --muted: #536b7f;
+  --line: #d4e1eb;
+  --accent: #246d95;
+  --answer-accent: #14799e;
+  --chart-muted: #a5bdce;
+  --row-alt: #f7fafc;
+  --paper: #fff;
+  --wash: #eef5fa;
+  --section-gap: 1.4rem;
+  --card-radius: 16px;
+  --card-shadow: 0 8px 24px rgb(24 54 77 / 7%);
+}
+body { font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.58; letter-spacing: -.008em; }
+main { width: min(1120px, calc(100% - 2rem)); }
+h1 { font-weight: 700; letter-spacing: -.045em; }
+h2 { font-size: clamp(1.22rem, 1.8vw, 1.48rem); font-weight: 700; letter-spacing: -.025em; }
+h3, h4 { font-weight: 650; letter-spacing: -.015em; }
+.eyebrow { font-size: .72rem; font-weight: 750; letter-spacing: .14em; }
+.intro { max-width: 760px; font-size: clamp(1rem, 1.5vw, 1.12rem); line-height: 1.65; }
+.hint, .price-rule, .panel-note, .filter-note, .map-help, .methods-copy, footer { line-height: 1.5; }
+.card, .explore-panel, .explore-results, .explore-methods, .insight-card {
+  border-color: var(--line);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+.card-head { padding: 1.35rem 1.5rem .95rem; }
+.analysis { margin-top: var(--section-gap); }
+.analysis .answer { line-height: 1.58; }
+.explore-section { margin-bottom: var(--section-gap); }
+.explore-panel, .explore-results, .explore-methods { padding: 1.2rem 1.35rem; }
+.explore-panel .panel-heading { margin-bottom: .9rem; }
+.comparison-card { border-radius: 12px; }
+.insights { margin-top: var(--section-gap); }
+.insight-card { margin-top: 1rem; padding: 1.35rem 1.5rem; }
+.methods { border-radius: 0 12px 12px 0; }
+.table-wrap, .explore-table-wrap { border-color: var(--line); }
+th { background: var(--wash); font-size: .72rem; letter-spacing: .075em; }
+th, td { padding: .68rem .95rem; }
+tbody tr:nth-child(even):not(.highlight-row) td { background: var(--row-alt); }
+.highlight-row td { background: color-mix(in srgb, var(--answer-accent) 11%, var(--paper)); }
+.highlight-row td:first-child { border-left: 4px solid var(--answer-accent); }
+.analysis#q1 .bar:not(.highlighted), .analysis#q7 .bar:not(.highlighted) { fill: var(--chart-muted); }
+.analysis#q1 .bar.highlighted, .analysis#q7 .bar.highlighted { fill: var(--answer-accent); }
+.analysis#q1 .highlight-row td, .analysis#q7 .highlight-row td, .analysis#q8 .highlight-row td {
+  background: color-mix(in srgb, var(--answer-accent) 12%, var(--paper));
+}
+.analysis#q1 .highlight-row td:first-child, .analysis#q7 .highlight-row td:first-child, .analysis#q8 .highlight-row td:first-child {
+  border-left: 4px solid var(--answer-accent);
+}
+.analysis#q8 .dotplot-dot { background: var(--chart-muted); box-shadow: 0 0 0 1px var(--chart-muted); }
+.analysis#q8 .dotplot-dot.is-shortest { background: var(--answer-accent); box-shadow: 0 0 0 2px var(--answer-accent); }
+.axis-label, .bar-label, .bar-value { font-family: "DM Sans", system-ui, sans-serif !important; }
+body[data-theme=dark] {
+  --ink: #e4eff8;
+  --muted: #b5c7d8;
+  --line: #3b566d;
+  --accent: #80c2e5;
+  --answer-accent: #70bddb;
+  --chart-muted: #58788f;
+  --row-alt: #1b3041;
+  --paper: #172b3e;
+  --wash: #0f2030;
+}
+body[data-theme=dark] .highlight-row td,
+body[data-theme=dark] .analysis#q1 .highlight-row td,
+body[data-theme=dark] .analysis#q7 .highlight-row td,
+body[data-theme=dark] .analysis#q8 .highlight-row td {
+  background: color-mix(in srgb, var(--answer-accent) 20%, var(--paper));
+}
+body[data-theme=dark] .analysis#q1 .bar.highlighted,
+body[data-theme=dark] .analysis#q7 .bar.highlighted,
+body[data-theme=dark] .analysis#q8 .dotplot-dot.is-shortest { fill: var(--answer-accent); background: var(--answer-accent); }
+body[data-theme=dark] .analysis#q1 .bar:not(.highlighted),
+body[data-theme=dark] .analysis#q7 .bar:not(.highlighted) { fill: var(--chart-muted); }
+body[data-theme=dark] .analysis#q8 .dotplot-dot:not(.is-shortest) { background: var(--chart-muted); box-shadow: 0 0 0 1px var(--chart-muted); }
+body[data-theme=dark] .axis-label, body[data-theme=dark] .bar-label, body[data-theme=dark] .bar-value { fill: #d8e8f5; }
+@media (max-width: 600px) {
+  main { width: calc(100% - 1rem); padding-top: 1.8rem; }
+  .card-head { padding: 1rem; }
+  .analysis, .explore-section, .insights { margin-top: 1rem; }
+  .explore-panel, .explore-results, .explore-methods, .insight-card { padding: .9rem; }
+  .chart-scroll { padding-inline: .5rem; }
+  .methods { padding: 1rem; }
+  th, td { padding: .55rem .6rem; }
+}
