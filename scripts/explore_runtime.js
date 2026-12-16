@@ -241,7 +241,7 @@
     const visibleEnd = extraOpen ? Math.min(n, (extraPage+1)*10) : Math.min(n,10);
     $("explore-results-count").textContent = n ? `Showing 1–${visibleEnd.toLocaleString()} of ${n.toLocaleString()} matching ${n === 1 ? "sale" : "sales"}` : "Showing 0 matching sales";
     if (!n) { $("explore-results-content").innerHTML = '<p class="explore-empty">No matching sales. Adjust or reset the filters to see results.</p>'; return; }
-    const headers = Object.entries(labels).map(([key,label]) => `<th scope="col" aria-sort="${sortKey===key ? (sortDirection==="asc" ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${key}" aria-label="Sort by ${label}${sortKey===key ? `, currently ${sortDirection==="asc" ? "ascending" : "descending"}` : ""}">${label}</button></th>`).join("");
+    const headers = Object.entries(labels).map(([key,label]) => `<th scope="col" aria-sort="${sortKey===key ? (sortDirection==="asc" ? "ascending" : "descending") : "none"}"><button type="button" data-sort="${key}" aria-label="Sort by ${label}${sortKey===key ? `, currently ${sortDirection==="asc" ? "ascending" : "descending"}` : ""}"><span>${label}</span><span class="sort-icon" aria-hidden="true"></span></button></th>`).join("");
     const rowHtml = (row) => Object.keys(labels).map((key) => `<td data-label="${labels[key]}">${escapeHtml(cellValue(row,key))}</td>`).join("");
     const pageStart = extraOpen ? extraPage*10 : 0;
     const pageRows = extraOpen ? rows.slice(pageStart, Math.min(n,(extraPage+1)*10)) : [];
@@ -352,6 +352,79 @@
     setTheme(state.theme,false);
     renderAll(false);
   }
+  function bindVisualTooltips() {
+    const tooltip = document.createElement("div");
+    tooltip.className = "visual-tooltip";
+    tooltip.id = "visual-chart-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    tooltip.hidden = true;
+    document.body.appendChild(tooltip);
+    let active = null;
+
+    function findMessage(node) {
+      if (node && node.nodeType !== 1) node = node.parentElement;
+      if (!node || !node.closest) return null;
+      const target = node.closest('[title], rect, circle, line, path, .histogram-bin, .month-cell, .dotplot-dot, .mobile-rank-dot, .mobile-dot');
+      if (!target) return null;
+      let message = target.getAttribute("data-visual-tooltip") || target.getAttribute("title");
+      if (message) {
+        target.setAttribute("data-visual-tooltip", message);
+        target.removeAttribute("title");
+      }
+      const svgTitle = Array.from(target.children || []).find((child) => child.localName === "title");
+      if (!message && svgTitle) message = svgTitle.textContent.trim();
+      if (svgTitle) {
+        target.setAttribute("data-visual-tooltip", message);
+        svgTitle.remove();
+      }
+      if (!message) return null;
+      if (!target.hasAttribute("aria-label")) target.setAttribute("aria-label", message);
+      target.setAttribute("aria-describedby", tooltip.id);
+      return { target, message };
+    }
+
+    function place(x, y) {
+      tooltip.hidden = false;
+      const rect = tooltip.getBoundingClientRect();
+      const left = x + rect.width + 16 > window.innerWidth ? Math.max(8, x - rect.width - 12) : x + 12;
+      const top = y + rect.height + 16 > window.innerHeight ? Math.max(8, y - rect.height - 12) : y + 12;
+      tooltip.style.left = `${left}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    document.addEventListener("pointerover", (event) => {
+      const found = findMessage(event.target);
+      if (!found) return;
+      active = found.target;
+      tooltip.textContent = found.message;
+      place(event.clientX, event.clientY);
+    });
+    document.addEventListener("pointermove", (event) => {
+      if (active) place(event.clientX, event.clientY);
+    });
+    document.addEventListener("pointerout", (event) => {
+      if (active && (!event.relatedTarget || !active.contains(event.relatedTarget))) {
+        active = null;
+        tooltip.hidden = true;
+      }
+    });
+    document.addEventListener("focusin", (event) => {
+      const found = findMessage(event.target);
+      if (!found) return;
+      active = found.target;
+      tooltip.textContent = found.message;
+      const rect = found.target.getBoundingClientRect();
+      place(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+    document.addEventListener("focusout", (event) => {
+      if (active && (!event.relatedTarget || !active.contains(event.relatedTarget))) {
+        active = null;
+        tooltip.hidden = true;
+      }
+    });
+    window.addEventListener("blur", () => { active = null; tooltip.hidden = true; });
+  }
+  bindVisualTooltips();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
   else start();
 })();

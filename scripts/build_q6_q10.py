@@ -44,7 +44,7 @@ def svg_q6(ordered: list[tuple[str, dict[str, object]]], maximum: Decimal) -> st
     if scale_max <= 0:
         scale_max = Decimal("0.5")
     chunks = [
-        '<svg id="q6-chart" viewBox="0 0 1420 430" role="img" aria-labelledby="q6-chart-title q6-chart-desc">',
+        '<svg id="q6-chart" viewBox="0 0 1420 450" role="img" aria-labelledby="q6-chart-title q6-chart-desc">',
         '<title id="q6-chart-title">Annual property-tax burden by campus area</title>',
         '<desc id="q6-chart-desc">Horizontal bars compare annual property tax totals with sale price totals across all 11 campus areas, under the stated eligibility rules.</desc>',
         '<g class="chart-data">',
@@ -56,6 +56,7 @@ def svg_q6(ordered: list[tuple[str, dict[str, object]]], maximum: Decimal) -> st
             f'<line class="gridline" x1="{x:.2f}" y1="34" x2="{x:.2f}" y2="375" />'
             f'<text class="axis-label" x="{x:.2f}" y="397" text-anchor="middle">{percent(value)}</text>'
         )
+    chunks.append('<text class="axis-title" x="900" y="425" text-anchor="middle">Annual property-tax burden (%)</text><text class="axis-title" x="16" y="210" text-anchor="middle" transform="rotate(-90 16 210)">Campus area</text>')
     for i, (name, stats) in enumerate(ordered):
         y = top + i * row
         burden = stats["burden"]
@@ -63,7 +64,7 @@ def svg_q6(ordered: list[tuple[str, dict[str, object]]], maximum: Decimal) -> st
         name_html = html.escape(name)
         chunks.append(
             f'<text class="bar-label" x="525" y="{y+15}" text-anchor="end">{name_html}</text>'
-            f'<rect class="bar{" highlighted" if i == 0 or i == len(ordered)-1 else ""}" x="{left}" y="{y}" width="{width:.3f}" height="18" rx="4">'
+            f'<rect class="bar{" highlighted" if i == 0 or i == len(ordered)-1 else ""}" x="{left}" y="{y}" width="{width:.3f}" height="18" rx="4" tabindex="0" aria-label="{name_html}: {percent(burden)}">'
             f'<title>{name_html}: {percent(burden)}</title></rect>'
             f'<text class="bar-value" x="{min(left+width+8, 1350):.2f}" y="{y+15}">{percent(burden)}</text>'
         )
@@ -100,6 +101,21 @@ def q6_section(stats: dict[str, dict[str, object]]) -> str:
         + "".join(rows)
         + "</tbody></table></div>"
     )
+    mobile_rows = []
+    scale_max = max(highest * Decimal("1.1"), Decimal("0.5")).quantize(Decimal("0.5"), rounding=ROUND_CEILING)
+    for name, value in ordered:
+        width = max(0.0, min(100.0, float(value["burden"] / scale_max * 100)))
+        mobile_rows.append(
+            f'<div class="mobile-bar-row" role="listitem"><div class="mobile-bar-heading">'
+            f'<span>{html.escape(name)}</span><strong>{percent(value["burden"])}</strong></div>'
+            f'<span class="mobile-bar-track"><span class="mobile-bar-fill{" answer" if value["burden"] in (highest, lowest) else ""}" style="width:{width:.3f}%"></span></span></div>'
+        )
+    mobile_chart = (
+        '<div class="responsive-mobile-chart mobile-bar-chart" role="list" aria-label="Annual property-tax burden by campus area">'
+        '<p class="mobile-chart-axis-title">Annual property-tax burden (%)</p>'
+        + "".join(mobile_rows)
+        + "</div>"
+    )
     return f'''<section class="card analysis" id="q6" aria-labelledby="q6-title">
   <div class="card-head">
     <p class="eyebrow">Q6</p>
@@ -107,7 +123,7 @@ def q6_section(stats: dict[str, dict[str, object]]) -> str:
     <p class="answer">{answer}</p>
     <p class="hint">All rows meeting the fixed rules are included: sale price from $10,000 through $5,000,000, inclusive; annual tax greater than zero and strictly below 10% of sale price. Burden = total annual tax ÷ total sale price for the same eligible sales.</p>
   </div>
-  <div class="chart-scroll"><figure>{svg_q6(ordered, highest)}</figure></div>
+  <div class="chart-scroll"><figure><div class="desktop-chart">{svg_q6(ordered, highest)}</div>{mobile_chart}</figure></div>
   {table}
 </section>'''
 
@@ -136,7 +152,7 @@ def interactive_shell(meta: dict[str, object]) -> str:
     <div class="question-controls"><label for="q7-beds">Exact bedrooms<select id="q7-beds">{select_options("beds", bedroom_values, q7_beds)}</select></label></div>
     <p class="answer interactive-answer" id="q7-answer" aria-live="polite">Calculating results…</p>
   </div>
-  <div class="chart-scroll"><figure><svg id="q7-chart" viewBox="0 0 1120 560" role="img" aria-label="Median sale price by city for selected bedroom count"></svg></figure></div>
+  <div class="chart-scroll"><figure><div class="desktop-chart"><svg id="q7-chart" viewBox="0 0 1120 560" role="img" aria-label="Median sale price by city for selected bedroom count"></svg></div><div id="q7-mobile-chart" class="responsive-mobile-chart mobile-bar-chart" role="list" aria-live="polite"></div></figure></div>
   <div class="table-wrap" id="q7-table"></div>
 </section>
 
@@ -164,7 +180,7 @@ def interactive_shell(meta: dict[str, object]) -> str:
     </div>
     <p class="answer interactive-answer" id="q9-answer" aria-live="polite">Calculating results…</p>
   </div>
-  <div class="chart-scroll"><figure><svg id="q9-chart" viewBox="0 0 1120 340" role="img" aria-label="Monthly sale counts for selected city and year"></svg></figure></div>
+  <div class="chart-scroll no-scroll-chart"><div id="q9-chart" class="monthly-chart" role="group" aria-label="Monthly sale counts for selected city and year"></div></div>
   <div class="table-wrap" id="q9-table"></div>
 </section>
 

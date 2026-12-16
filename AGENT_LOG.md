@@ -64,3 +64,9 @@ Copy this outline for each entry:
 - **Asked:** Refresh typography, the light-blue palette, answer highlights in Q1/Q7/Q8, shared section spacing, and phone layouts without changing content or behavior.
 - **Agent produced:** Added DM Sans with system fallbacks, a unified type and card-spacing scale, refined blue tokens, matching answer accents with quieter non-answer chart marks, and tighter responsive padding.
 - **Checked or changed:**
+
+## 2026-12-16: Complete Part 4 design round 2
+
+- **Asked:** Finish chart titles, axis labels, responsive layouts, control hover/focus states, graphical sort indicators, and themed tooltips; complete Q8/Q10 chart updates; regenerate the page while preserving homepage edits; verify desktop, tablet, and phone layouts.
+- **Agent produced:** Updated chart and control styles, added responsive chart layouts that retain all city/campus/month labels, completed the Q8 sorted dot plot and Q10 histogram with median reference line, and updated the generators/runtime so regenerated `index.html` retains the approved homepage content.
+- **Checked or changed:** Regenerated `index.html` with all three project builders and ran `node scripts/verify_q6_q10.js`. Browser checks covered 1440, 1024, 768, and 390 px widths; Q3/Q5/Q9 category counts; Q8/Q10 input updates; Q10 histogram totals; sort indicators; keyboard focus; and light/dark tooltips. No code checks remain pending; standalone `file://` opening could not be verified in the cloud browser.
